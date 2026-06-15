@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life OS" />
+  <meta name="description" content="個人用ライフOS: メンタル・フィジカル・ファイナンス・クライミング・写真を毎日ログ化して分析するPWA" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <title>Life OS</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Personal Life OS</p>
+        <h1>Life OS</h1>
+      </div>
+      <div class="date-pill" id="todayPill">--</div>
+    </header>
+
+    <main>
+      <section class="hero card">
+        <div>
+          <h2 id="greeting">今日の状態を記録</h2>
+          <p id="heroCopy">メンタル、身体、資金、登り、写真を1本の時間軸に集約します。</p>
+        </div>
+        <div class="score-ring" aria-label="総合スコア">
+          <span id="overallScore">--</span>
+          <small>overall</small>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="画面切り替え">
+        <button class="tab active" data-view="log">入力</button>
+        <button class="tab" data-view="dashboard">分析</button>
+        <button class="tab" data-view="history">履歴</button>
+        <button class="tab" data-view="settings">保存</button>
+      </nav>
+
+      <section id="view-log" class="view active">
+        <form id="dailyForm" class="stack">
+          <input type="hidden" id="entryId" />
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">01</p>
+                <h3>日付・総括</h3>
+              </div>
+              <button type="button" class="ghost" id="loadTodayBtn">今日を読み込み</button>
+            </div>
+            <label>日付
+              <input id="date" type="date" required />
+            </label>
+            <label>今日の一言
+              <textarea id="dailySummary" rows="2" placeholder="例：疲労はあるが、気持ちは前向き。買い物欲は少しあり。"></textarea>
+            </label>
+            <label>明日ひとつだけやること
+              <input id="tomorrowOne" type="text" placeholder="例：20分散歩して、支出を0〜500円に抑える" />
+            </label>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">02</p>
+                <h3>メンタル</h3>
+              </div>
+              <span class="mini-score" id="mentalScoreLive">--/10</span>
+            </div>
+            <div class="grid two">
+              <label>気分 <output id="moodOut">7</output>
+                <input class="range" id="mood" type="range" min="1" max="10" value="7" />
+              </label>
+              <label>ストレス <output id="stressOut">5</output>
+                <input class="range" id="stress" type="range" min="1" max="10" value="5" />
+              </label>
+              <label>モチベーション <output id="motivationOut">7</output>
+                <input class="range" id="motivation" type="range" min="1" max="10" value="7" />
+              </label>
+              <label>集中力 <output id="focusOut">6</output>
+                <input class="range" id="focus" type="range" min="1" max="10" value="6" />
+              </label>
+            </div>
+            <label>メンタルメモ
+              <textarea id="mentalNote" rows="2" placeholder="不安、焦り、嬉しかったこと、SNS欲など"></textarea>
+            </label>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">03</p>
+                <h3>フィジカル</h3>
+              </div>
+              <span class="mini-score" id="physicalScoreLive">--/10</span>
+            </div>
+            <div class="grid two">
+              <label>睡眠時間
+                <input id="sleepHours" type="number" min="0" max="14" step="0.25" placeholder="7" />
+              </label>
+              <label>睡眠の質 <output id="sleepQualityOut">6</output>
+                <input class="range" id="sleepQuality" type="range" min="1" max="10" value="6" />
+              </label>
+              <label>疲労 <output id="fatigueOut">5</output>
+                <input class="range" id="fatigue" type="range" min="1" max="10" value="5" />
+              </label>
+              <label>痛み・違和感 <output id="painOut">2</output>
+                <input class="range" id="pain" type="range" min="0" max="10" value="2" />
+              </label>
+              <label>体重 kg
+                <input id="bodyWeight" type="number" min="35" max="120" step="0.1" placeholder="66.0" />
+              </label>
+              <label>活動量
+                <select id="activityLevel">
+                  <option value="rest">レスト / 低活動</option>
+                  <option value="walk">散歩・軽い運動</option>
+                  <option value="work">仕事で動いた</option>
+                  <option value="training">補強・トレーニング</option>
+                  <option value="climb">クライミング</option>
+                </select>
+              </label>
+            </div>
+            <label>身体メモ
+              <textarea id="physicalNote" rows="2" placeholder="指、肘、肩、皮膚、胃腸、眠気など"></textarea>
+            </label>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">04</p>
+                <h3>クライミング</h3>
+              </div>
+              <span class="mini-score" id="climbScoreLive">--/10</span>
+            </div>
+            <label class="switch-row">
+              <span>今日は登った</span>
+              <input id="didClimb" type="checkbox" />
+            </label>
+            <div id="climbFields" class="conditional hidden">
+              <div class="grid two">
+                <label>場所
+                  <input id="climbPlace" type="text" placeholder="例：KOWALL / 岩場" />
+                </label>
+                <label>時間
+                  <input id="sessionHours" type="number" min="0" max="10" step="0.25" placeholder="3" />
+                </label>
+                <label>最高グレード
+                  <input id="maxGrade" type="text" placeholder="例：二段 / V12 / 2Q" />
+                </label>
+                <label>完登数
+                  <input id="sendCount" type="number" min="0" max="80" step="1" placeholder="3" />
+                </label>
+                <label>トライ品質 <output id="tryQualityOut">7</output>
+                  <input class="range" id="tryQuality" type="range" min="1" max="10" value="7" />
+                </label>
+                <label>限界強度 <output id="intensityOut">7</output>
+                  <input class="range" id="intensity" type="range" min="1" max="10" value="7" />
+                </label>
+              </div>
+              <label>取り組んだ課題・気づき
+                <textarea id="climbNote" rows="3" placeholder="最高到達点、失敗理由、ムーブ、次回やること"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">05</p>
+                <h3>ファイナンス</h3>
+              </div>
+              <span class="mini-score" id="financeScoreLive">--/10</span>
+            </div>
+            <div class="grid two">
+              <label>今日の支出 円
+                <input id="spending" type="number" min="0" step="1" placeholder="0" />
+              </label>
+              <label>今日の収入 円
+                <input id="income" type="number" min="0" step="1" placeholder="0" />
+              </label>
+              <label>口座・現金残高 円
+                <input id="cashBalance" type="number" min="0" step="1" placeholder="任意" />
+              </label>
+              <label>遠征積立 円
+                <input id="expeditionSavings" type="number" min="0" step="1" placeholder="任意" />
+              </label>
+              <label>買い物衝動 <output id="buyUrgeOut">3</output>
+                <input class="range" id="buyUrge" type="range" min="0" max="10" value="3" />
+              </label>
+              <label>支出満足度 <output id="spendingSatisfactionOut">7</output>
+                <input class="range" id="spendingSatisfaction" type="range" min="1" max="10" value="7" />
+              </label>
+            </div>
+            <label>支出カテゴリ
+              <select id="spendingCategory">
+                <option value="none">なし / 0円</option>
+                <option value="food">食費</option>
+                <option value="climbing">クライミング</option>
+                <option value="camera">カメラ・写真</option>
+                <option value="travel">遠征・交通</option>
+                <option value="fixed">固定費</option>
+                <option value="gear">ギア</option>
+                <option value="other">その他</option>
+              </select>
+            </label>
+            <label>ファイナンスメモ
+              <textarea id="financeNote" rows="2" placeholder="買ったもの、我慢したもの、資金不安、満足度など"></textarea>
+            </label>
+          </article>
+
+          <article class="card section-card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">06</p>
+                <h3>写真・仕事・学習</h3>
+              </div>
+            </div>
+            <div class="grid two">
+              <label>写真活動
+                <select id="photoAction">
+                  <option value="none">なし</option>
+                  <option value="shoot">撮影</option>
+                  <option value="edit">現像・整理</option>
+                  <option value="select">セレクト</option>
+                  <option value="post">投稿</option>
+                  <option value="study">勉強</option>
+                </select>
+              </label>
+              <label>PC/英語/収入UP
+                <select id="skillAction">
+                  <option value="none">なし</option>
+                  <option value="pc">PCスキル</option>
+                  <option value="english">英語</option>
+                  <option value="work">仕事改善</option>
+                  <option value="sell">不用品販売</option>
+                  <option value="plan">資金計画</option>
+                </select>
+              </label>
+            </div>
+            <label>クリエイティブ・仕事メモ
+              <textarea id="creativeNote" rows="2" placeholder="撮ったもの、現像、投稿、売却、学習など"></textarea>
+            </label>
+          </article>
+
+          <div class="sticky-actions">
+            <button type="button" class="ghost danger" id="clearFormBtn">入力クリア</button>
+            <button type="submit" class="primary">保存する</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-dashboard" class="view">
+        <div class="grid three summary-grid">
+          <article class="card metric"><span>Mental</span><strong id="dashMental">--</strong><small>7日平均</small></article>
+          <article class="card metric"><span>Physical</span><strong id="dashPhysical">--</strong><small>7日平均</small></article>
+          <article class="card metric"><span>Finance</span><strong id="dashFinance">--</strong><small>7日平均</small></article>
+        </div>
+
+        <article class="card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">7 days</p>
+              <h3>状態推移</h3>
+            </div>
+          </div>
+          <canvas id="trendChart" width="700" height="320" aria-label="7日間の推移グラフ"></canvas>
+          <div class="legend">
+            <span>総合</span><span>疲労</span><span>支出</span>
+          </div>
+        </article>
+
+        <article class="card analysis-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">review</p>
+              <h3>今日の分析</h3>
+            </div>
+            <button type="button" class="ghost" id="refreshAnalysisBtn">更新</button>
+          </div>
+          <div id="dailyAnalysis" class="analysis-text">まだログがありません。まずは今日の入力を保存してください。</div>
+        </article>
+
+        <article class="card analysis-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">weekly</p>
+              <h3>週次レビュー</h3>
+            </div>
+          </div>
+          <div id="weeklyReview" class="analysis-text">7日分に近づくほど精度が上がります。</div>
+        </article>
+
+        <article class="card analysis-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">ChatGPT</p>
+              <h3>深掘り分析用プロンプト</h3>
+            </div>
+            <button type="button" class="ghost" id="copyPromptBtn">コピー</button>
+          </div>
+          <textarea id="chatPrompt" rows="9" readonly></textarea>
+        </article>
+      </section>
+
+      <section id="view-history" class="view">
+        <article class="card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">logs</p>
+              <h3>過去ログ</h3>
+            </div>
+            <input id="historySearch" class="search" type="search" placeholder="メモ検索" />
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </article>
+      </section>
+
+      <section id="view-settings" class="view">
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">backup</p>
+              <h3>保存・バックアップ</h3>
+            </div>
+          </div>
+          <p class="muted">データはこのiPhone/ブラウザのローカル保存です。機種変更・Safariのデータ削除に備えて、定期的にJSONを書き出してください。</p>
+          <div class="button-grid">
+            <button type="button" class="primary" id="exportJsonBtn">JSON書き出し</button>
+            <button type="button" class="ghost" id="exportCsvBtn">CSV書き出し</button>
+            <label class="file-btn">JSON読み込み<input id="importJsonInput" type="file" accept="application/json" /></label>
+            <button type="button" class="ghost danger" id="deleteAllBtn">全削除</button>
+          </div>
+        </article>
+
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">install</p>
+              <h3>iPhoneでアプリ化</h3>
+            </div>
+          </div>
+          <ol class="steps">
+            <li>このフォルダをHTTPSで公開する。</li>
+            <li>iPhoneのSafariでURLを開く。</li>
+            <li>共有ボタン → 「ホーム画面に追加」。</li>
+            <li>ホーム画面の「Life OS」アイコンから起動する。</li>
+          </ol>
+          <p class="muted">PWAとして使うには、通常HTTPS公開が必要です。単体HTMLをファイルで開くだけだと、オフラインキャッシュやホーム画面アプリ挙動は不安定になります。</p>
+        </article>
+
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">targets</p>
+              <h3>目標設定</h3>
+            </div>
+          </div>
+          <div class="grid two">
+            <label>遠征資金目標 円
+              <input id="targetExpedition" type="number" min="0" step="1000" />
+            </label>
+            <label>支出上限/日 円
+              <input id="dailyBudget" type="number" min="0" step="100" />
+            </label>
+            <label>理想睡眠時間
+              <input id="targetSleep" type="number" min="4" max="12" step="0.25" />
+            </label>
+            <label>ベスト体重 kg
+              <input id="targetWeight" type="number" min="35" max="120" step="0.1" />
+            </label>
+          </div>
+          <button type="button" class="primary" id="saveSettingsBtn">目標を保存</button>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
